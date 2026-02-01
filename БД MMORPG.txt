@@ -1,0 +1,67 @@
+CREATE TABLE players (
+	player_id SERIAL PRIMARY KEY,
+	login VARCHAR(50) UNIQUE NOT NULL,
+	password TEXT NOT NULL
+);
+
+CREATE TABLE classes (
+	class_id SERIAL PRIMARY KEY,
+	class_name VARCHAR(50) UNIQUE NOT NULL
+);
+
+CREATE TABLE races (
+	race_id SERIAL PRIMARY KEY,
+	race_name VARCHAR(50) UNIQUE NOT NULL
+);
+
+CREATE TABLE guilds (
+	guild_id SERIAL PRIMARY KEY,
+	guild_name VARCHAR(50) UNIQUE NOT NULL
+);
+
+CREATE TABLE items (
+	item_id SERIAL PRIMARY KEY,
+	item_name VARCHAR(50) NOT NULL,
+	durability INT NOT NULL DEFAULT 100,
+	rarity VARCHAR(50) NOT NULL
+);
+
+
+CREATE TABLE locations (
+	location_id SERIAL PRIMARY KEY,
+	location_name VARCHAR(50) UNIQUE NOT NULL
+);
+
+CREATE TABLE characters (
+	character_id SERIAL PRIMARY KEY,
+	player_id INT NOT NULL,
+	class_id INT NOT NULL,
+	race_id INT NOT NULL,
+	guild_id INT,
+	current_location_id INT NOT NULL,
+	
+	name VARCHAR(50) UNIQUE NOT NULL,
+	level INT NOT NULL DEFAULT 1,
+	experience INT NOT NULL DEFAULT 0,
+	money INT NOT NULL DEFAULT 0,
+
+	FOREIGN KEY (player_id) REFERENCES players(player_id) ON DELETE CASCADE,
+	FOREIGN KEY (class_id) REFERENCES classes (class_id),
+	FOREIGN KEY (race_id) REFERENCES races (race_id),
+	FOREIGN KEY (guild_id) REFERENCES guilds (guild_id) ON DELETE SET NULL,
+	FOREIGN KEY (current_location_id) REFERENCES locations (location_id)	
+);
+
+CREATE TABLE inventories (
+	character_id INT NOT NULL REFERENCES characters(character_id) ON DELETE CASCADE,
+	item_id INT NOT NULL REFERENCES items(item_id) ON DELETE CASCADE,
+	PRIMARY KEY (character_id, item_id)
+);
+
+CREATE TABLE npc (
+	npc_id SERIAL PRIMARY KEY,
+	npc_name VARCHAR(50) NOT NULL,
+	health INT NOT NULL,
+	location_npc_id INT NOT NULL,
+	FOREIGN KEY (location_npc_id) REFERENCES locations (location_id)
+);
